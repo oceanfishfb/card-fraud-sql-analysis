@@ -4,7 +4,7 @@ on:
   schedule:
     # Runs once on December 15, 2026 at 17:15 UTC (9:15 AM PST)
     # Format: 'minute hour day month *'
-    - cron: '15 17 15 12 *'
+    - cron: '21 58 9 12 *'
   workflow_dispatch: # Lets you click "Run workflow" manually to publish early
 
 permissions:

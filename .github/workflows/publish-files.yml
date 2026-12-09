@@ -1,0 +1,36 @@
+name: Scheduled Publish README and SQL
+
+on:
+  schedule:
+    # Runs once on December 15, 2026 at 17:15 UTC (9:15 AM PST)
+    # Format: 'minute hour day month *'
+    - cron: '15 17 15 12 *'
+  workflow_dispatch: # Lets you click "Run workflow" manually to publish early
+
+permissions:
+  contents: write
+
+jobs:
+  publish-files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Move staged files to main directory
+        run: |
+          # Checks if the staged files exist before moving them
+          if [ -f ".scheduled_posts/README.md" ]; then
+            mv .scheduled_posts/README.md ./README.md
+          fi
+          if [ -f ".scheduled_posts/queries.sql" ]; then
+            mv .scheduled_posts/queries.sql ./queries.sql
+          fi
+
+      - name: Commit and push published files
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -A
+          # Only commits if files were actually moved
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Publish scheduled README.md and queries.sql" && git push)
